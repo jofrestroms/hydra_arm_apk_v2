@@ -1,0 +1,59 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Recetas del paciente</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cerrar()">Cerrar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-note color="warning" *ngIf="estado.error" class="mensaje-estado">
+    {{ estado.error }}
+  </ion-note>
+
+  <div class="linea-estado" *ngIf="estado.cargando || estado.actualizadoEn">
+    <ion-spinner *ngIf="estado.cargando" name="crescent"></ion-spinner>
+    <span *ngIf="estado.actualizadoEn">
+      Actualizado {{ estado.actualizadoEn | date:'dd/MM/yyyy HH:mm' }}
+    </span>
+  </div>
+
+  <ion-card *ngFor="let receta of recetas" class="receta-card">
+    <ion-card-header>
+      <ion-card-subtitle>{{ receta.creadoEn | date:'dd/MM/yyyy HH:mm' }}</ion-card-subtitle>
+      <ion-card-title>{{ receta.medicoNombre || 'Receta médica' }}</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-badge [color]="colorEstado(receta.estado)">
+        {{ estadoReceta(receta.estado) }}
+      </ion-badge>
+
+      <ul class="medicamentos" *ngIf="receta.medicamentos?.length">
+        <li *ngFor="let medicamento of receta.medicamentos">
+          {{ medicamento.medicamento }} ({{ medicamento.dosis }})
+        </li>
+      </ul>
+      <p *ngIf="!receta.medicamentos?.length">{{ medicamentosTexto(receta) }}</p>
+
+      <p *ngIf="receta.indicaciones">
+        <strong>Indicaciones:</strong> {{ receta.indicaciones }}
+      </p>
+
+      <ion-note color="warning" class="observacion" *ngIf="receta.estado === 'ENTREGADO_INCOMPLETO'">
+        <strong>Observación de farmacia:</strong>
+        {{ receta.motivo || 'Sin observación registrada' }}
+      </ion-note>
+
+      <ion-button expand="block" class="boton-viewer" [disabled]="!estado.online" (click)="abrirViewer(receta)">
+        <ion-icon name="qr-code-outline" slot="start"></ion-icon>
+        Ver / QR
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="sin-recetas" *ngIf="!estado.cargando && recetas.length === 0">
+    No hay recetas aprobadas ni entregadas incompletas.
+  </div>
+</ion-content>

@@ -1,19 +1,42 @@
 import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { AuthService } from './auth';
+
+export interface MedicamentoReceta {
+  medicamento: string;
+  dosis: string;
+}
+
+export interface RecetaEmitida {
+  id: number;
+  token: string;
+  pacienteNombre?: string;
+  medicoNombre?: string;
+  medicamentos: MedicamentoReceta[];
+  indicaciones?: string;
+  estado: 'PENDIENTE' | 'APROBADO' | 'ENTREGADO' | 'ENTREGADO_INCOMPLETO' | 'RECHAZADO';
+  motivo?: string | null;
+  creadoEn?: string;
+  entregadoEn?: string | null;
+  entregadoPor?: string | null;
+  viewerUrl: string;
+  pdfUrl?: string | null;
+}
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
 
   private url = 'https://hydra-crud.onrender.com/api';
   private geoUrl = 'https://geolocalizaci-n-1.onrender.com/api';
-
-  constructor(
-    private http: HttpClient
-  ) {}
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
 
   private getHeaders(): HttpHeaders {
-    return new HttpHeaders({ 'Content-Type': 'application/json' });
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      ...this.auth.getAuthHeaders()
+    });
   }
 
   private handleRequest<T>(request: Observable<T>): Observable<T> {
@@ -29,6 +52,13 @@ export class ApiService {
   getPaciente(run: string) {
     return this.handleRequest(
       this.http.get<any>(`${this.url}/pacientes/${run}`, { headers: this.getHeaders() })
+    );
+  }
+
+  getRecetas(run: string) {
+    const params = new HttpParams().set('run', run);
+    return this.handleRequest(
+      this.http.get<RecetaEmitida[]>(`${this.url}/recetas-emitidas`, { headers: this.getHeaders(), params })
     );
   }
 

@@ -342,6 +342,8 @@ export class UsuarioService {
   logout() {
     this.usuarioAutenticado = null;
     localStorage.removeItem("hydra_sesion");
+    localStorage.removeItem("hydra_token");
+    localStorage.removeItem("hydra_refresh");
   }
 
   async obtenerUsuarioPorDbId(dbId: string): Promise<any | null> {

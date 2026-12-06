@@ -293,6 +293,8 @@ export class ChatPacientePage implements OnInit, OnDestroy {
   cerrarSesion() {
     void this.ubicacion.detener();
     localStorage.removeItem('hydra_sesion');
+    localStorage.removeItem('hydra_token');
+    localStorage.removeItem('hydra_refresh');
     this.router.navigate(['/login']);
   }
 

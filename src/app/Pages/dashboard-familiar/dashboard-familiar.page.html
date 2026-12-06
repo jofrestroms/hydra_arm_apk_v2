@@ -1,5 +1,10 @@
 <ion-header>
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="abrirRecetas()" aria-label="Recetas">
+        <ion-icon name="document-text-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
     <ion-title>Dashboard: {{ pacienteNombre }}</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="abrirChat()">

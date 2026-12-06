@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { leerSesion, rutaInicial } from './auth.guard';
+import { RecetasService } from './Services/recetas';
 
 @Component({
   selector: 'app-root',
@@ -9,8 +10,13 @@ import { leerSesion, rutaInicial } from './auth.guard';
   standalone: false,
 })
 export class AppComponent {
-  constructor(private router: Router) {
+
+  private readonly router = inject(Router);
+  private readonly recetas = inject(RecetasService);
+
+  constructor() {
     this.restaurarSesion();
+    this.recetas.iniciarAutoRefresh();
   }
 
   private restaurarSesion() {

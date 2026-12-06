@@ -1,14 +1,14 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { AuthService } from './auth';
 
 @Injectable({ providedIn: 'root' })
 export class Crypto {
 
   private readonly API_URL = 'https://hydra-arm-security.onrender.com/api';
-
-  constructor() {}
+  private readonly auth = inject(AuthService);
 
   private async get(url: string): Promise<string> {
-    const res = await fetch(url);
+    const res = await fetch(url, { headers: this.auth.getAuthHeaders() });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.text();
   }
@@ -24,7 +24,7 @@ export class Crypto {
   async encryptJson(texto: string): Promise<string> {
     const res = await fetch(`${this.API_URL}/user/cripto/encryptjson`, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
+      headers: { 'Content-Type': 'text/plain', ...this.auth.getAuthHeaders() },
       body: texto
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -36,13 +36,16 @@ export class Crypto {
     formData.append('archivo', archivo);
     const res = await fetch(`${this.API_URL}/pacientes/${runP}/documentos`, {
       method: 'POST',
+      headers: this.auth.getAuthHeaders(),
       body: formData
     });
     return res.json();
   }
 
   async listarDocumentos(runP: string): Promise<any> {
-    const res = await fetch(`${this.API_URL}/pacientes/${runP}/documentos`);
+    const res = await fetch(`${this.API_URL}/pacientes/${runP}/documentos`, {
+      headers: this.auth.getAuthHeaders()
+    });
     return res.json();
   }
 
@@ -51,13 +54,16 @@ export class Crypto {
     formData.append('imagen', archivo);
     const res = await fetch(`${this.API_URL}/pacientes/${runP}/perfil`, {
       method: 'POST',
+      headers: this.auth.getAuthHeaders(),
       body: formData
     });
     return res.json();
   }
 
   async obtenerFotoPorRut(runP: string): Promise<string | null> {
-    const res = await fetch(`${this.API_URL}/pacientes/${runP}/perfil`);
+    const res = await fetch(`${this.API_URL}/pacientes/${runP}/perfil`, {
+      headers: this.auth.getAuthHeaders()
+    });
     if (!res.ok) return null;
     const data = await res.json();
     return data.url || null;
@@ -70,7 +76,8 @@ export class Crypto {
 
   async eliminarFotoPerfil(runP: string): Promise<any> {
     const res = await fetch(`${this.API_URL}/pacientes/${runP}/perfil`, {
-      method: 'DELETE'
+      method: 'DELETE',
+      headers: this.auth.getAuthHeaders()
     });
     return res.json();
   }
@@ -78,7 +85,7 @@ export class Crypto {
   async subirFotoPerfilBase64(runP: string, nombreArchivo: string, contenido: string): Promise<any> {
     const res = await fetch(`${this.API_URL}/pacientes/${runP}/perfil/base64`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...this.auth.getAuthHeaders() },
       body: JSON.stringify({ nombreArchivo, contenido })
     });
     return res.json();
@@ -163,6 +170,7 @@ export class Crypto {
     formData.append('runB', runB);
     const res = await fetch(`${this.API_URL}/mensajes/adjuntos`, {
       method: 'POST',
+      headers: this.auth.getAuthHeaders(),
       body: formData
     });
     if (!res.ok) throw new Error(`Error subiendo el adjunto (HTTP ${res.status})`);
@@ -172,7 +180,8 @@ export class Crypto {
   /** Borra un adjunto huérfano: el mensaje falló después de subir la imagen. */
   async eliminarAdjunto(url: string): Promise<any> {
     const res = await fetch(`${this.API_URL}/mensajes/adjuntos?url=${encodeURIComponent(url)}`, {
-      method: 'DELETE'
+      method: 'DELETE',
+      headers: this.auth.getAuthHeaders()
     });
     if (!res.ok) throw new Error(`Error eliminando el adjunto (HTTP ${res.status})`);
     return res.json();

@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavController, AlertController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../Services/api';
 import { UsuarioService } from '../../Services/usuario-service';
+import { RecetasService } from '../../Services/recetas';
 
 @Component({
   selector: 'app-seleccionar-paciente',
@@ -17,13 +18,12 @@ export class SeleccionarPacientePage implements OnInit {
   pacientes: any[] = [];
   cargando = true;
 
-  constructor(
-    private router: Router,
-    private navCtrl: NavController,
-    private alertCtrl: AlertController,
-    private api: ApiService,
-    private usuarioService: UsuarioService
-  ) {}
+  private readonly router = inject(Router);
+  private readonly navCtrl = inject(NavController);
+  private readonly alertCtrl = inject(AlertController);
+  private readonly api = inject(ApiService);
+  private readonly usuarioService = inject(UsuarioService);
+  private readonly recetas = inject(RecetasService);
 
   async ngOnInit() {
     const state = this.router.getCurrentNavigation()?.extras?.state as any;
@@ -89,10 +89,12 @@ export class SeleccionarPacientePage implements OnInit {
       tipo: 'familiar',
       runFamiliar: this.familiar.run,
       runPaciente: paciente.dbId,
+      runPPlano: paciente.display?.runP || '',
       pacienteNombre: paciente.display?.nombre + ' ' + (paciente.display?.apellidoPaterno || ''),
       display: this.familiar
     };
     localStorage.setItem('hydra_sesion', JSON.stringify(sesion));
+    void this.recetas.precargar();
     this.router.navigate(['/dashboard-familiar']);
   }
 

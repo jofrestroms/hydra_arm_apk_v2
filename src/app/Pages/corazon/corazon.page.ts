@@ -1,11 +1,12 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild, inject } from '@angular/core';
 import { BluetoothLe } from '@capacitor-community/bluetooth-le';
 import { Geolocation } from '@capacitor/geolocation';
 import Chart from 'chart.js/auto';
 import { Capacitor, PluginListenerHandle } from '@capacitor/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { NavController, AlertController, ToastController } from '@ionic/angular';
+import { NavController, AlertController, ToastController, ModalController } from '@ionic/angular';
+import { RecetasModalComponent } from '../../Components/recetas-modal/recetas-modal.component';
 import { Esp32Service } from '../../Services/esp32';
 import { UbicacionService } from '../../Services/ubicacion';
 import { SupabaseService } from '../../Services/supabase';
@@ -26,7 +27,7 @@ export class CorazonPage implements OnInit, OnDestroy, AfterViewInit {
   connectionStatus = false;
   dispositivoConectado = 'Ninguno';
   datosRecibidos = 'Inicializando...';
-  modoConexion: 'ble' | 'wifi' | 'simulacion' | 'realtime' | 'ninguna' = 'ninguna';
+  modoConexion: 'ble' | 'wifi' | 'realtime' | 'ninguna' = 'ninguna';
   
   bpmActual = '--';
   presionActual = '--/--';
@@ -54,12 +55,12 @@ export class CorazonPage implements OnInit, OnDestroy, AfterViewInit {
   bpmData: number[] = [];
   timestamps: string[] = [];
   
-  private simulationInterval: any;
   private reconexionInterval: any;
   private gpsInterval: any;
   private listeners: PluginListenerHandle[] = [];
   private bpmSub?: Subscription;
   private bateriaSub?: () => void;
+  private readonly modalCtrl = inject(ModalController);
   runP = '';
   
   constructor(
@@ -111,7 +112,6 @@ export class CorazonPage implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnDestroy() {
-    this.detenerSimulacionBLE();
     this.detenerReconexionAutomatica();
     this.limpiarListeners();
     this.bpmSub?.unsubscribe();
@@ -430,34 +430,18 @@ export class CorazonPage implements OnInit, OnDestroy, AfterViewInit {
     this.heartChart.update();
   }
 
-  iniciarSimulacionBLE() {
-    this.connectionStatus = true;
-    this.modoConexion = 'simulacion';
-    this.dispositivoConectado = 'Sensor BLE Simulado';
-    this.datosRecibidos = 'Simulacion BLE activa';
-    this.simulationInterval = setInterval(() => {
-      const bpm = Math.round(65 + Math.random() * 25);
-      const sys = Math.round(110 + Math.random() * 15);
-      const dia = Math.round(70 + Math.random() * 10);
-      this.procesarDatosBLE(bpm, sys, dia);
-    }, 1500);
-  }
-
-  detenerSimulacionBLE() {
-    if (this.simulationInterval) { clearInterval(this.simulationInterval); this.simulationInterval = null; }
-    this.connectionStatus = false;
-    this.modoConexion = 'ninguna';
-    this.dispositivoConectado = 'Ninguno';
-    this.datosRecibidos = 'Simulacion detenida';
-    this.bpmActual = '--';
-    this.presionActual = '--/--';
-  }
-
   private limpiarListeners() { this.listeners.forEach(l => { try { l.remove(); } catch { } }); this.listeners = []; }
 
   async mostrarToast(mensaje: string, color: string) {
     const toast = await this.toastCtrl.create({ message: mensaje, duration: 2500, color, position: 'bottom' });
     await toast.present();
+  }
+
+  async abrirRecetas() {
+    const modal = await this.modalCtrl.create({
+      component: RecetasModalComponent
+    });
+    await modal.present();
   }
 
   irChat() {

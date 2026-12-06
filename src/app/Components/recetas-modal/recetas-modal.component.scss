@@ -1,0 +1,52 @@
+.mensaje-estado {
+  display: block;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff7ed;
+}
+
+.linea-estado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--ion-color-medium);
+  font-size: 12px;
+}
+
+.receta-card {
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+.receta-card ion-card-title {
+  font-size: 18px;
+}
+
+.medicamentos {
+  margin: 14px 0 10px;
+  padding-left: 20px;
+}
+
+.medicamentos li {
+  margin-bottom: 6px;
+}
+
+.observacion {
+  display: block;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff7ed;
+}
+
+.boton-viewer {
+  margin-top: 14px;
+}
+
+.sin-recetas {
+  margin-top: 30px;
+  text-align: center;
+  color: var(--ion-color-medium);
+}

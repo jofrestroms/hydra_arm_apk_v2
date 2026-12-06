@@ -1,6 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { UsuarioService } from '../../Services/usuario-service';
+import { AuthService } from '../../Services/auth';
+import { RecetasService } from '../../Services/recetas';
 import { leerSesion, rutaInicial } from '../../auth.guard';
 
 @Component({
@@ -16,10 +18,10 @@ export class LoginPage implements OnInit {
   cargando = false;
   mensajeError = '';
 
-  constructor(
-    private usuarioService: UsuarioService,
-    private router: Router
-  ) { }
+  private readonly usuarioService = inject(UsuarioService);
+  private readonly auth = inject(AuthService);
+  private readonly recetas = inject(RecetasService);
+  private readonly router = inject(Router);
 
   ngOnInit() {
     const destino = rutaInicial(leerSesion());
@@ -64,21 +66,35 @@ export class LoginPage implements OnInit {
 
     this.cargando = true;
     this.mensajeError = '';
+    this.auth.clearTokens();
 
     try {
+      await this.auth.loginPaciente(this.rut, this.password);
+
       try {
         const encontrado = await this.usuarioService.Iniciar_sesion(this.rut, this.password);
 
         if (encontrado) {
-          const sesion = { tipo: 'paciente', dbId: encontrado.dbId };
+          const runPlano = encontrado.display?.runP
+            || await this.usuarioService.desencriptarRun(encontrado.dbId)
+            || '';
+          const sesion = {
+            tipo: 'paciente',
+            dbId: encontrado.dbId,
+            runPPlano: runPlano,
+            display: encontrado.display
+          };
           localStorage.setItem('hydra_sesion', JSON.stringify(sesion));
+          void this.recetas.precargar();
           this.router.navigate(['/corazon']);
           return;
         }
       } catch (error) {
         console.error('Error al iniciar sesión como paciente:', error);
-
       }
+
+      this.auth.clearTokens();
+      await this.auth.loginFamiliar(this.rut, this.password);
 
       try {
         const resultado = await this.usuarioService.Iniciar_sesion_familiar(this.rut, this.password);
@@ -94,14 +110,14 @@ export class LoginPage implements OnInit {
           });
           return;
         }
-
       } catch (error) {
         console.error('Error al buscar familiar:', error);
       }
 
-
+      this.auth.clearTokens();
       this.mensajeError = 'RUT o contraseña inválidos';
     } catch {
+      this.auth.clearTokens();
       this.mensajeError = 'Error de conexión. Intenta de nuevo.';
     } finally {
       this.cargando = false;

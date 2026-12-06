@@ -1,7 +1,9 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
+import { ModalController } from '@ionic/angular';
 import { Subscription } from 'rxjs';
+import { RecetasModalComponent } from '../../Components/recetas-modal/recetas-modal.component';
 import { ApiService } from '../../Services/api';
 import { RealtimeService } from '../../Services/realtime';
 import { SupabaseService } from '../../Services/supabase';
@@ -52,6 +54,7 @@ export class DashboardFamiliarPage implements OnInit, OnDestroy, AfterViewInit {
   private realtimeSuscripciones: any[] = [];
   private bpmSub?: Subscription;
   private bateriaSub?: () => void;
+  private readonly modalCtrl = inject(ModalController);
 
   constructor(
     private api: ApiService,
@@ -307,12 +310,21 @@ export class DashboardFamiliarPage implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
+  async abrirRecetas() {
+    const modal = await this.modalCtrl.create({
+      component: RecetasModalComponent
+    });
+    await modal.present();
+  }
+
   abrirChat() {
     this.router.navigate(['/chat-familiar']);
   }
 
   cerrarSesion() {
     localStorage.removeItem('hydra_sesion');
+    localStorage.removeItem('hydra_token');
+    localStorage.removeItem('hydra_refresh');
     this.router.navigate(['/login']);
   }
 }

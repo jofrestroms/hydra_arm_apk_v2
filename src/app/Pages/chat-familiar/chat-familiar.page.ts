@@ -299,6 +299,8 @@ export class ChatFamiliarPage implements OnInit, OnDestroy {
 
   cerrarSesion() {
     localStorage.removeItem('hydra_sesion');
+    localStorage.removeItem('hydra_token');
+    localStorage.removeItem('hydra_refresh');
     this.router.navigate(['/login']);
   }
 
