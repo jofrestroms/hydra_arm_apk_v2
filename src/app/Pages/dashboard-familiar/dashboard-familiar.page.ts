@@ -321,6 +321,14 @@ export class DashboardFamiliarPage implements OnInit, OnDestroy, AfterViewInit {
     this.router.navigate(['/chat-familiar']);
   }
 
+  irPlanes() {
+    this.router.navigate(['/planes']);
+  }
+
+  irMiPlan() {
+    this.router.navigate(['/mi-plan']);
+  }
+
   cerrarSesion() {
     localStorage.removeItem('hydra_sesion');
     localStorage.removeItem('hydra_token');

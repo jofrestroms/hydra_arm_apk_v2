@@ -1,0 +1,48 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/corazon"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Planes de protección</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="ayuda">Contrata con PayPal en USD y renueva automáticamente hasta que canceles.</p>
+
+  <ion-segment [(ngModel)]="ciclo" class="ion-margin-bottom">
+    <ion-segment-button value="MENSUAL">
+      <ion-label>Mensual</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="ANUAL">
+      <ion-label>Anual</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <div class="ion-text-center" *ngIf="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando planes...</p>
+  </div>
+
+  <ion-card *ngFor="let plan of planes">
+    <ion-card-header>
+      <ion-card-title>{{ plan.nombre }}</ion-card-title>
+      <ion-card-subtitle>{{ plan.descripcion }}</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="precio">{{ formatoPrecio(plan) }}</div>
+      <ul class="coberturas" *ngIf="plan.coberturas?.length">
+        <li *ngFor="let cobertura of plan.coberturas">
+          <strong>{{ cobertura.tipo }}</strong>{{ detalleCobertura(cobertura) }}
+        </li>
+      </ul>
+      <ion-button expand="block" color="primary" (click)="contratar(plan)"
+        [disabled]="pagando || !config?.paypalEnabled">
+        <ion-spinner name="crescent" *ngIf="pagando" slot="start"></ion-spinner>
+        Pagar con PayPal
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <p class="ayuda ion-text-center" *ngIf="!cargando && !planes.length">No hay planes disponibles.</p>
+</ion-content>

@@ -1,0 +1,24 @@
+.fotos-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.foto-item {
+  position: relative;
+}
+
+.foto-thumb {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+.foto-item ion-button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+}

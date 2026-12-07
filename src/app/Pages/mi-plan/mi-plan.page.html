@@ -1,0 +1,160 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/corazon"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mi plan</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="ion-text-center" *ngIf="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando tu plan...</p>
+  </div>
+
+  <ion-card *ngIf="!cargando && !suscripcion">
+    <ion-card-header>
+      <ion-card-title>Sin plan activo</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p>Aún no tienes un plan de protección contratado.</p>
+      <ion-button expand="block" (click)="irPlanes()">
+        <ion-icon name="layer-group-outline" slot="start"></ion-icon> Ver planes
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="suscripcion">
+    <ion-card-header>
+      <ion-card-title>
+        {{ suscripcion.planNombre || suscripcion.planCodigo || 'Mi suscripción' }}
+        <ion-badge [color]="suscripcion.estado === 'ACTIVA' ? 'success' : 'medium'">{{ suscripcion.estado }}</ion-badge>
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="none">
+        <ion-item>
+          <ion-label>Ciclo</ion-label>
+          <ion-note slot="end">{{ suscripcion.ciclo }}</ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>Pasarela</ion-label>
+          <ion-note slot="end">{{ suscripcion.gateway }} · {{ suscripcion.moneda }}</ion-note>
+        </ion-item>
+        <ion-item *ngIf="suscripcion.tarjetaTipo">
+          <ion-label>Tarjeta</ion-label>
+          <ion-note slot="end">{{ suscripcion.tarjetaTipo }} ****{{ suscripcion.tarjetaUltimos4 }}</ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>Inicio</ion-label>
+          <ion-note slot="end">{{ suscripcion.fechaInicio || '—' }}</ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>Próximo cobro</ion-label>
+          <ion-note slot="end">{{ suscripcion.proximoCobro || '—' }}</ion-note>
+        </ion-item>
+      </ion-list>
+
+      <ion-button expand="block" fill="outline" (click)="sincronizar()" [disabled]="procesando">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon> Sincronizar estado
+      </ion-button>
+      <ion-button expand="block" color="danger" fill="outline" (click)="cancelar()"
+        [disabled]="procesando" *ngIf="suscripcion.estado !== 'CANCELADA'">
+        <ion-icon name="ban-outline" slot="start"></ion-icon> Cancelar plan
+      </ion-button>
+      <ion-button expand="block" fill="clear" (click)="irPlanes()">
+        <ion-icon name="layer-group-outline" slot="start"></ion-icon> Contratar / cambiar plan
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Historial de pagos</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list *ngIf="pagos.length">
+        <ion-item *ngFor="let pago of pagos" lines="full">
+          <ion-label>
+            <h2>{{ formatoMonto(pago) }}</h2>
+            <p>{{ pago.fecha }} · {{ pago.tipo }} · {{ pago.gateway }}</p>
+          </ion-label>
+          <ion-badge slot="end" [color]="pago.estado === 'APROBADO' ? 'success' : 'medium'">{{ pago.estado || '—' }}</ion-badge>
+        </ion-item>
+      </ion-list>
+      <p *ngIf="!pagos.length">Aún no hay pagos registrados.</p>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Declarar siniestro</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-label position="stacked">Tipo</ion-label>
+        <ion-select [(ngModel)]="tipoSiniestro" interface="action-sheet">
+          <ion-select-option value="MANTENCION">Mantención</ion-select-option>
+          <ion-select-option value="RUPTURA">Ruptura</ion-select-option>
+          <ion-select-option value="PERDIDA">Pérdida</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Descripción</ion-label>
+        <ion-textarea [(ngModel)]="descripcionSiniestro" rows="3" placeholder="Cuéntanos qué pasó..."></ion-textarea>
+      </ion-item>
+
+      <div class="fotos-grid" *ngIf="fotos.length">
+        <div class="foto-item" *ngFor="let foto of fotos; let i = index">
+          <img [src]="foto.preview" alt="Foto del siniestro" class="foto-thumb" />
+          <ion-button size="small" color="danger" (click)="quitarFoto(i)">
+            <ion-icon name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6">
+            <ion-button expand="block" fill="outline" (click)="tomarFotoCamara()">
+              <ion-icon name="camera-outline" slot="start"></ion-icon> Foto
+            </ion-button>
+          </ion-col>
+          <ion-col size="6">
+            <ion-button expand="block" fill="outline" (click)="tomarFotoGaleria()">
+              <ion-icon name="images-outline" slot="start"></ion-icon> Galería
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <ion-button expand="block" (click)="enviarSiniestro()" [disabled]="enviandoSiniestro || !fotos.length">
+        <ion-spinner name="crescent" *ngIf="enviandoSiniestro" slot="start"></ion-spinner>
+        Enviar siniestro
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card *ngIf="siniestros.length">
+    <ion-card-header>
+      <ion-card-title>Mis siniestros</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-item *ngFor="let siniestro of siniestros" lines="full">
+          <ion-label>
+            <h2>{{ siniestro.tipo }}</h2>
+            <p>{{ siniestro.creadoEn }} · {{ siniestro.imagenes.length }} foto(s)</p>
+            <p>{{ siniestro.descripcion }}</p>
+            <p *ngIf="siniestro.observaciones">{{ siniestro.observaciones }}</p>
+          </ion-label>
+          <ion-badge slot="end" [color]="siniestro.estado === 'APROBADO' ? 'success' : siniestro.estado === 'RECHAZADO' ? 'danger' : 'medium'">
+            {{ siniestro.estado }}
+          </ion-badge>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

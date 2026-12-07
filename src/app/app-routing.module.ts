@@ -43,6 +43,16 @@ const routes: Routes = [
     loadChildren: () => import('./Pages/chat-paciente/chat-paciente.module').then(m => m.ChatPacientePageModule)
   },
   {
+    path: 'planes',
+    canActivate: [authGuard],
+    loadChildren: () => import('./Pages/planes/planes.module').then(m => m.PlanesPageModule)
+  },
+  {
+    path: 'mi-plan',
+    canActivate: [authGuard],
+    loadChildren: () => import('./Pages/mi-plan/mi-plan.module').then(m => m.MiPlanPageModule)
+  },
+  {
     path: '**',
     redirectTo: 'login'
   }

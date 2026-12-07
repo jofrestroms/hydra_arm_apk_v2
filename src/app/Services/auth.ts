@@ -70,19 +70,32 @@ export class AuthService {
   }
 
   private async login(url: string, body: Record<string, string>): Promise<AuthTokens | null> {
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (!data?.accessToken) return null;
-      this.setTokens(data);
-      return data;
-    } catch {
-      return null;
+    for (let intento = 0; intento < 2; intento++) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          if (res.status >= 500 && intento === 0) {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            continue;
+          }
+          return null;
+        }
+        const data = await res.json();
+        if (!data?.accessToken) return null;
+        this.setTokens(data);
+        return data;
+      } catch {
+        if (intento === 0) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          continue;
+        }
+        return null;
+      }
     }
+    return null;
   }
 }

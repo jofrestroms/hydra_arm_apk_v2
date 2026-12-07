@@ -448,6 +448,14 @@ export class CorazonPage implements OnInit, OnDestroy, AfterViewInit {
     this.router.navigate(['/chat-paciente']);
   }
 
+  irPlanes() {
+    this.router.navigate(['/planes']);
+  }
+
+  irMiPlan() {
+    this.router.navigate(['/mi-plan']);
+  }
+
   async irPerfil() {
   const sesion = localStorage.getItem('hydra_sesion');
 

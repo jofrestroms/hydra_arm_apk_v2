@@ -7,6 +7,12 @@
     </ion-buttons>
     <ion-title>Monitor Cardíaco</ion-title>
     <ion-buttons slot="end">
+      <ion-button (click)="irPlanes()" aria-label="Planes">
+        <ion-icon name="card-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="irMiPlan()" aria-label="Mi plan">
+        <ion-icon name="shield-checkmark-outline"></ion-icon>
+      </ion-button>
       <ion-button (click)="irChat()">
         <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
       </ion-button>
