@@ -59,10 +59,17 @@
 
   .custom-input {
     --background: rgba(255, 255, 255, 0.9);
+    --color: #1e293b;
+    --placeholder-color: #64748b;
     --border-radius: 12px;
     --padding-start: 15px;
     margin-bottom: 15px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+    ion-input {
+      --color: #1e293b;
+      --placeholder-color: #64748b;
+    }
 
     ion-icon {
       color: #2575fc;
