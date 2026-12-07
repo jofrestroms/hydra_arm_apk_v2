@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { ActionSheetController, AlertController, ToastController } from '@ionic/angular';
+import { ActionSheetController, AlertController, IonContent, ToastController } from '@ionic/angular';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { ApiService } from '../../Services/api';
 import { Crypto } from '../../Services/crypto';
@@ -27,6 +27,8 @@ export class ChatFamiliarPage implements OnInit, OnDestroy {
   mensajeTexto = '';
   enviando = false;
   private pollingTimer: any = null;
+
+  @ViewChild('contentRef') private contentRef!: IonContent;
 
   /** Foto elegida por el usuario, pendiente de enviar con el próximo mensaje. */
   fotoAdjunta: File | null = null;
@@ -150,13 +152,34 @@ export class ChatFamiliarPage implements OnInit, OnDestroy {
     this.iniciarPolling();
   }
 
+  private irAlFinal() {
+    // Esperar un tick para que Angular pinte los mensajes recién cargados.
+    setTimeout(() => { this.contentRef?.scrollToBottom(0); }, 50);
+  }
+
+  private async estaCercaDelFinal(): Promise<boolean> {
+    const el = await this.contentRef?.getScrollElement();
+    if (!el) return true;
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 160;
+  }
+
+  alEnfocarInput() {
+    // Dar tiempo a que el teclado abra y el contenido se ajuste.
+    setTimeout(() => { this.contentRef?.scrollToBottom(0); }, 350);
+  }
+
   async cargarConversacion() {
     if (!this.contactoActual || !this.runPacienteChat) return;
     try {
+      const estabaCerca = await this.estaCercaDelFinal();
       const historial: any[] = await firstValueFrom(
         this.api.getConversacion(this.contactoActual.run, this.runPacienteChat)
       );
       this.mensajes = historial || [];
+      // Al abrir la conversación estaCerca es true (lista vacía) y baja al
+      // último mensaje; al refrescar por polling/realtime solo baja si el
+      // usuario ya estaba cerca del final, para no interrumpir lectura.
+      if (estabaCerca) this.irAlFinal();
       await this.marcarLeidos();
     } catch (e) {
       console.error('Error cargando conversación', e);
@@ -282,6 +305,7 @@ export class ChatFamiliarPage implements OnInit, OnDestroy {
       this.mensajeTexto = '';
       this.limpiarFotoAdjunta();
       await this.cargarConversacion();
+      this.irAlFinal();
     } catch (e: any) {
       console.error('Error enviando mensaje', e);
       if (adjuntoUrl) {

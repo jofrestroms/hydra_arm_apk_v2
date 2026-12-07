@@ -15,9 +15,9 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content #contentRef>
 
-  <div *ngIf="!contactoActual" class="ion-padding">
+  <div *ngIf="!contactoActual" class="ion-padding contactos-container">
 
     <ion-note color="medium" style="display:block; margin-bottom: 15px;">
       Conversando en nombre de <b>{{ pacienteNombre }}</b>. Elige a una persona del equipo de salud.
@@ -74,27 +74,30 @@
       </div>
     </div>
 
-    <div *ngIf="fotoAdjuntaPreview" class="adjunto-preview">
-      <img [src]="fotoAdjuntaPreview" alt="Vista previa">
-      <ion-button fill="clear" size="small" color="danger" (click)="quitarFoto()">
-        <ion-icon slot="icon-only" name="close-circle"></ion-icon>
-      </ion-button>
-    </div>
-
-    <div class="chat-input">
-      <ion-button fill="clear" (click)="elegirFoto()" [disabled]="adjuntando || enviando">
-        <ion-icon slot="icon-only" name="camera-outline" [class.icono-cargando]="adjuntando"></ion-icon>
-      </ion-button>
-      <ion-input [(ngModel)]="mensajeTexto"
-                 placeholder="Escribe un mensaje..."
-                 (keyup.enter)="enviarMensaje()"
-                 class="input-mensaje">
-      </ion-input>
-      <ion-button (click)="enviarMensaje()" [disabled]="enviando || (!mensajeTexto.trim() && !fotoAdjunta)">
-        <ion-icon slot="icon-only" name="send"></ion-icon>
-      </ion-button>
-    </div>
-
   </div>
 
 </ion-content>
+
+<ion-footer *ngIf="contactoActual" class="chat-footer">
+  <div *ngIf="fotoAdjuntaPreview" class="adjunto-preview">
+    <img [src]="fotoAdjuntaPreview" alt="Vista previa">
+    <ion-button fill="clear" size="small" color="danger" (click)="quitarFoto()">
+      <ion-icon slot="icon-only" name="close-circle"></ion-icon>
+    </ion-button>
+  </div>
+
+  <div class="chat-input">
+    <ion-button fill="clear" (click)="elegirFoto()" [disabled]="adjuntando || enviando">
+      <ion-icon slot="icon-only" name="camera-outline" [class.icono-cargando]="adjuntando"></ion-icon>
+    </ion-button>
+    <ion-input [(ngModel)]="mensajeTexto"
+               placeholder="Escribe un mensaje..."
+               (keyup.enter)="enviarMensaje()"
+               (ionFocus)="alEnfocarInput()"
+               class="input-mensaje">
+    </ion-input>
+    <ion-button (click)="enviarMensaje()" [disabled]="enviando || (!mensajeTexto.trim() && !fotoAdjunta)">
+      <ion-icon slot="icon-only" name="send"></ion-icon>
+    </ion-button>
+  </div>
+</ion-footer>
